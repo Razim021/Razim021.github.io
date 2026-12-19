@@ -4,6 +4,36 @@ const email = "razimmammadli@gmail.com";
 
 export type Token = { word: string; vector: readonly number[] };
 
+/** One chart. Every bar starts at zero and runs to `max`. Bars marked `base` are grey, the rest cobalt. */
+export type BarPanel = {
+  title: string;
+  note: string;
+  unit: string;
+  max: number;
+  bars: readonly { label: string; value: number; base?: boolean }[];
+};
+
+/** One stop in a pipeline. `marks` draws that many squares beside the text, `rising` shades them light to dark. */
+export type Stage = { name: string; details: readonly { text: string; marks?: number; rising?: boolean }[] };
+
+export type Drawing =
+  | { kind: "bars"; panels: readonly BarPanel[] }
+  | { kind: "pipeline"; stages: readonly Stage[] }
+  // Files live in public/media. Until one exists, its figure shows a placeholder.
+  | { kind: "video"; name: string; width: number; height: number; address: string; label: string };
+
+export type Work = {
+  slug: string;
+  title: string;
+  badge?: string;
+  context: readonly string[];
+  summary: string;
+  tags: readonly string[];
+  links: readonly { label: string; href: string }[];
+  figure: Drawing & { caption: string };
+  results: readonly { value: string; unit?: string; label: string }[];
+};
+
 // The tagline, one entry per word. The hero grid is the softmax of these vectors' dot products.
 // The four numbers mean: learning, shipping, making, connecting. Change them to change the pattern.
 const tagline: readonly Token[] = [
@@ -16,6 +46,108 @@ const tagline: readonly Token[] = [
   { word: "ship", vector: [0.1, 1.5, 1.1, 0.1] },
   { word: "production", vector: [0.2, 1.8, 0.2, 0.1] },
   { word: "software.", vector: [0.5, 1.6, 0.4, 0] },
+];
+
+const work: readonly Work[] = [
+  {
+    slug: "hard-negative-lora",
+    title: "Hard-Negative LoRA Fine-Tuning for Fashion Product Matching",
+    context: ["Duke, Fall 2026", "3-person team", "Data lead"],
+    summary:
+      "Fine-tuned Qwen2.5-VL-3B-Instruct for text-guided fashion product matching on FashionIQ shirts, and tested whether CLIP-mined hard negatives beat random ones.",
+    tags: ["PyTorch", "Qwen2.5-VL", "LoRA", "CLIP", "Python"],
+    links: [{ label: "Code on GitHub", href: "https://github.com/Razim021/fashion-hardneg-lora" }],
+    figure: {
+      kind: "bars",
+      caption:
+        "Test macro-F1, and the false-positive rate on hard negatives (look-alike products). Fine-tuning beat the base model, but mined hard negatives did not beat random ones, and both fine-tuned models roughly doubled the false-positive rate. Fine-tuned scores are means of 3 seeds.",
+      panels: [
+        {
+          title: "Test macro-F1",
+          note: "higher is better",
+          unit: "%",
+          max: 100,
+          bars: [
+            { label: "Base model", value: 82.7, base: true },
+            { label: "LoRA + random negatives", value: 89.0 },
+            { label: "LoRA + CLIP hard negatives", value: 88.5 },
+          ],
+        },
+        {
+          title: "Hard-negative false-positive rate",
+          note: "lower is better",
+          unit: "%",
+          max: 10,
+          bars: [
+            { label: "Base model", value: 3.1, base: true },
+            { label: "Both fine-tuned models", value: 6.7 },
+          ],
+        },
+      ],
+    },
+    results: [
+      { value: "+6.3", unit: "pts", label: "macro-F1 over base model" },
+      { value: "20.6K", label: "images mined" },
+      { value: "94/94", label: "test queries human-verified" },
+    ],
+  },
+  {
+    slug: "aicc-safety-tester",
+    title: "AICC Automated Safety Tester",
+    context: ["USF, Spring 2026", "Undergraduate research", "Volunteer"],
+    summary:
+      "A red-team framework for AI Course Companion (AICC), an LLM course assistant used in 160+ USF courses.",
+    tags: ["Python", "Playwright", "Gemini API", "LLM evaluation"],
+    links: [], // the code is confidential
+    figure: {
+      kind: "pipeline",
+      caption:
+        "How one test runs. Playwright sends each adversarial prompt to AICC, as a single turn or as an escalation of up to 6 turns, and Gemini 2.5 Flash judges the reply against policy. It surfaced a foul-language policy violation across 33 multi-turn interactions.",
+      stages: [
+        { name: "Prompt set", details: [{ text: "6 safety categories", marks: 6 }] },
+        {
+          name: "Playwright driver",
+          details: [
+            { text: "single-turn", marks: 1 },
+            { text: "multi-turn, up to 6 turns", marks: 6, rising: true },
+          ],
+        },
+        { name: "AICC chatbot", details: [{ text: "LLM course assistant" }] },
+        { name: "Gemini 2.5 Flash judge", details: [{ text: "policy-grounded" }] },
+        { name: "PASS / FAIL", details: [{ text: "with JSON rationale" }] },
+      ],
+    },
+    results: [
+      { value: "6", label: "safety categories" },
+      { value: "6", label: "max escalation turns" },
+      { value: "33", label: "multi-turn interactions" },
+    ],
+  },
+  {
+    slug: "toga",
+    title: "Toga.az",
+    badge: "Live · Pre-launch",
+    context: ["Jul 2026–present", "Co-Founder & Lead Developer"],
+    summary:
+      "A three-language (AZ/RU/EN) multivendor fashion marketplace with per-store order splitting, monthly seller payouts and a seller panel.",
+    tags: ["PHP", "WooCommerce", "Dokan", "Docker", "GitHub Actions"],
+    links: [{ label: "Visit toga.az", href: "https://toga.az" }],
+    figure: {
+      kind: "video",
+      name: "toga-home", // TODO: add public/media/toga-home.mp4, then set its width and height here
+      width: 1440,
+      height: 900,
+      address: "toga.az",
+      label: "Screen recording of the Toga.az storefront",
+      caption:
+        "The Toga.az storefront. Custom plugins handle card payments, courier dispatch, returns and refunds, and WhatsApp notifications.",
+    },
+    results: [
+      { value: "3", label: "languages" },
+      { value: "150", label: "PHPUnit test files" },
+      { value: "32", label: "Playwright suites" },
+    ],
+  },
 ];
 
 export const site = {
@@ -40,9 +172,21 @@ export const site = {
   ],
   contact: { label: "Contact", email, copy: "copy", copied: "copied" },
   tagline,
+  abstract: {
+    title: "Abstract",
+    text: "I’m an M.Eng student in Electrical & Computer Engineering (ML/AI track) at Duke University. I hold a B.S. in Computer Science from the University of South Florida. I’m also the co-founder and lead developer of Toga.az, a fashion marketplace in Baku.",
+    note: "Graduating May 2028. Based in Durham, NC.",
+  },
+  work: { title: "Selected work", entries: work },
   ui: {
     skip: "Skip to content",
     nav: "Main",
     map: "Highlighted word",
+    figure: "Figure",
+    tags: "Built with",
+    caseStudy: "Read the case study",
+    pause: "Pause",
+    play: "Play",
+    missingMedia: "MEDIA — TODO",
   },
 };

@@ -6,43 +6,28 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
 import type { Token } from "@/content/site";
 import { attention } from "@/lib/attention";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const BEGIN_MS = 1200; // once the title and metadata have landed
 const STEP_MS = 2500;
 const EASE_S = 0.25;
 const FADED = 0.6; // ink at 60% on paper is 4.9:1, still AA
+const QUIET = 0.15; // cells outside the active row stay blank up to this weight
 
-const reducedMotion = "(prefers-reduced-motion: reduce)";
-const subscribe = (onChange: () => void) => {
-  const query = matchMedia(reducedMotion);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
+/** A weight as a share of its row's strongest, so every row reaches full strength somewhere. */
+const strength = (row: number[], i: number) => row[i] / Math.max(...row);
 
 export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; label: string }) {
   const count = tokens.length;
-  // Weights as a share of the row's strongest, so every row reaches full cobalt somewhere.
-  const share = useMemo(
-    () =>
-      attention(tokens.map((t) => t.vector)).map((row) => {
-        const max = Math.max(...row);
-        return row.map((w) => w / max);
-      }),
-    [tokens],
-  );
+  const weights = useMemo(() => attention(tokens.map((t) => t.vector)), [tokens]);
 
-  const reduced = useSyncExternalStore(
-    subscribe,
-    () => matchMedia(reducedMotion).matches,
-    () => false,
-  );
+  const reduced = useReducedMotion();
   const [picked, setPicked] = useState(-1); // -1: nothing lit yet
   const [held, setHeld] = useState(false); // a pointer, a tap or keyboard focus holds the cycle
   const [visible, setVisible] = useState(false);
@@ -55,7 +40,7 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
   const paint = useRef(() => {});
 
   useEffect(() => {
-    const painter = createPainter(canvas.current!, sentence.current!, share);
+    const painter = createPainter(canvas.current!, sentence.current!, weights);
     paint.current = () => painter.draw(levels.current);
     const layout = () => {
       painter.measure();
@@ -66,7 +51,7 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
     resize.observe(sentence.current!);
     document.fonts.ready.then(layout); // word positions move when the web font arrives
     return () => resize.disconnect();
-  }, [share]);
+  }, [weights]);
 
   useEffect(() => {
     const target = levels.current.map((_, i) => (i === active ? 1 : 0));
@@ -114,7 +99,7 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
 
   return (
     <div
-      className="wide mt-6 roomy:mt-12"
+      className="wide mt-8 sm:mt-12"
       onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
     >
       <div ref={grid} className="attention-grid" style={{ "--words": count } as CSSProperties}>
@@ -135,13 +120,13 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
           onPointerUp={(e) => e.pointerType !== "mouse" && tap(rowAt(e))}
         />
       </div>
-      <p ref={sentence} className="mt-2 text-balance font-serif text-tagline sm:text-center sm:text-[min(3.5vw,2rem)]">
+      <p ref={sentence} className="mt-2 text-balance font-serif text-tagline sm:text-[min(3.5vw,2rem)]">
         {tokens.map(({ word }, i) => [
           <span
             key={i}
             className="attention-word"
             data-active={i === active || undefined}
-            style={{ opacity: active < 0 || i === active ? 1 : FADED + (1 - FADED) * share[active][i] }}
+            style={{ opacity: active < 0 || i === active ? 1 : FADED + (1 - FADED) * strength(weights[active], i) }}
             onPointerEnter={(e) => e.pointerType === "mouse" && pick(i)}
             onPointerUp={(e) => e.pointerType !== "mouse" && tap(i)}
           >
@@ -154,68 +139,69 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
   );
 }
 
-/** Draws the grid and, when the canvas is taller than the grid, a hairline from each column to its word. */
-function createPainter(canvas: HTMLCanvasElement, sentence: HTMLElement, share: number[][]) {
+/** Draws the grid as a hairline table and, when the canvas is taller than it, a line from each column to its word. */
+function createPainter(canvas: HTMLCanvasElement, sentence: HTMLElement, weights: number[][]) {
   const context = canvas.getContext("2d")!;
   const style = getComputedStyle(canvas);
   const token = (name: string) => style.getPropertyValue(`--color-${name}`);
   const mix = (from: string, to: string, amount: number) =>
     `color-mix(in oklab, ${token(from)}, ${token(to)} ${(amount * 100).toFixed(1)}%)`;
-  const lit = share.map((row) => row.map((w) => mix("ramp-1", "cobalt", w)));
-  const rest = share.map((row) => row.map((w) => mix("paper", "hairline", 0.3 + 0.7 * w)));
-  const count = share.length;
+  const hairline = token("hairline");
+  const faint = mix("paper", "hairline", 0.6);
+  const lit = weights.map((row) => row.map((_, i) => mix("ramp-1", "cobalt", strength(row, i))));
+  const count = weights.length;
 
   // All in device pixels, rounded, so edges stay crisp at any pixel ratio.
-  let ratio = 1;
+  let hair = 1;
   let cell = 0;
-  let left = 0;
   let lines: Path2D[] = [];
 
   function measure() {
     const box = canvas.getBoundingClientRect();
-    ratio = window.devicePixelRatio;
+    const ratio = window.devicePixelRatio;
     canvas.width = Math.round(box.width * ratio);
     canvas.height = Math.round(box.height * ratio);
+    hair = Math.max(1, Math.round(ratio));
     cell = Math.round(parseFloat(style.fontSize) * ratio);
-    const top = count * cell;
-    const bottom = canvas.height;
-    const hasLines = bottom - top > cell;
-    left = hasLines ? Math.round((canvas.width - count * cell) / 2) : 0;
-    lines = hasLines
-      ? Array.from(sentence.children, (word, i) => {
-          const { left: x, width } = word.getBoundingClientRect();
-          const from = left + (i + 0.5) * cell;
-          const to = (x + width / 2 - box.left) * ratio;
-          const path = new Path2D();
-          path.moveTo(from, top + 4 * ratio);
-          path.lineTo(to, bottom - ratio); // 1px short, so the canvas edge does not clip the end
-          return path;
-        })
-      : [];
+    const top = count * cell + hair;
+    // One level per line, the last column's highest, so the lines never cross.
+    const level = (i: number) => top + 3 * hair * (count - i) + hair / 2;
+    const center = (x: number) => Math.round(x) + hair / 2;
+    lines =
+      canvas.height - top > cell
+        ? Array.from(sentence.children, (word, i) => {
+            const { left, width } = word.getBoundingClientRect();
+            const from = center((i + 0.5) * cell);
+            const to = center((left + width / 2 - box.left) * ratio);
+            return new Path2D(`M${from} ${top}V${level(i)}H${to}V${canvas.height}`);
+          })
+        : [];
   }
 
-  function drawRow(row: number, colors: string[]) {
-    const gap = Math.max(1, Math.round(ratio));
-    colors.forEach((color, column) => {
-      context.fillStyle = color;
-      context.fillRect(left + column * cell, row * cell, cell - gap, cell - gap);
-    });
+  function fillCell(row: number, column: number, color: string) {
+    context.fillStyle = color;
+    context.fillRect(column * cell + hair, row * cell + hair, cell - hair, cell - hair);
   }
 
   function draw(levels: number[]) {
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.lineWidth = ratio;
-    rest.forEach((colors, row) => drawRow(row, colors));
-    context.strokeStyle = token("hairline");
+    context.lineWidth = hair;
+    context.fillStyle = context.strokeStyle = hairline;
+    const size = count * cell + hair;
+    for (let i = 0; i <= count; i++) {
+      context.fillRect(i * cell, 0, hair, size);
+      context.fillRect(0, i * cell, size, hair);
+    }
     lines.forEach((line) => context.stroke(line));
+    weights.forEach((row, i) => row.forEach((w, j) => w > QUIET && fillCell(i, j, faint)));
 
     levels.forEach((level, row) => {
       if (level === 0) return;
       context.globalAlpha = level;
-      drawRow(row, lit[row]);
-      lines.forEach((line, column) => {
-        context.strokeStyle = lit[row][column];
-        context.stroke(line);
+      lit[row].forEach((color, column) => {
+        fillCell(row, column, color);
+        context.strokeStyle = color;
+        if (lines.length) context.stroke(lines[column]);
       });
       context.globalAlpha = 1;
     });

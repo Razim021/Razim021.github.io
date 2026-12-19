@@ -1,0 +1,24 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { site } from "@/content/site";
+
+type Props = { number: number; caption: string; href?: string; children: ReactNode };
+
+/** A framed figure, wider than the text, with its caption back in the text column. With `href` the frame is clickable. */
+export function Figure({ number, caption, href, children }: Props) {
+  return (
+    <figure className="mt-8 lg:col-span-full lg:grid lg:grid-cols-subgrid">
+      <div className={`relative rounded-frame border border-hairline lg:col-span-full ${href ? "lift" : ""}`}>
+        {children}
+        {/* For the mouse only. Keyboards and screen readers get the text link below the figure. */}
+        {href && <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />}
+      </div>
+      <figcaption className="mt-3 max-w-text font-mono text-caption text-secondary lg:col-start-2">
+        <span className="text-ink">
+          {site.ui.figure} {number}.
+        </span>{" "}
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}

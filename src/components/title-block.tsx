@@ -5,11 +5,11 @@ type Props = { title: string; meta: { label: string; value: ReactNode }[] };
 
 export function TitleBlock({ title, meta }: Props) {
   return (
-    <Intro className="wide pt-6 roomy:pt-12">
+    <Intro className="wide pt-8 sm:pt-12">
       <h1 data-intro="title" className="font-serif text-title">
         {title}
       </h1>
-      <dl data-intro="meta" className="mt-6 grid grid-cols-2 gap-4 text-note sm:mt-8 sm:text-body md:grid-cols-4">
+      <dl data-intro="meta" className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 md:grid-cols-4">
         {meta.map(({ label, value }) => (
           <div key={label}>
             <dt className="font-mono text-label uppercase text-secondary">{label}</dt>
