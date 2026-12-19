@@ -13,8 +13,8 @@ export function Figure({ number, caption, href, children }: Props) {
         {/* For the mouse only. Keyboards and screen readers get the text link below the figure. */}
         {href && <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />}
       </div>
-      <figcaption className="mt-3 max-w-text font-mono text-caption text-secondary lg:col-start-2">
-        <span className="text-ink">
+      <figcaption className="mt-3 max-w-132 text-caption text-secondary lg:col-start-2">
+        <span className="font-mono text-small text-ink">
           {site.ui.figure} {number}.
         </span>{" "}
         {caption}

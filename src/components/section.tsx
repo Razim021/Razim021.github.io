@@ -7,7 +7,7 @@ export function Section({ id, title, children }: { id: string; title: string; ch
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="wide mt-18 sm:mt-30 lg:grid lg:grid-cols-[minmax(0,11fr)_minmax(0,30fr)_minmax(0,11fr)] lg:items-baseline"
+      className="wide mt-12 sm:mt-20 lg:grid lg:grid-cols-[minmax(0,11fr)_minmax(0,30fr)_minmax(0,11fr)] lg:items-baseline"
     >
       <SectionHeading id={`${id}-title`}>{title}</SectionHeading>
       {children}

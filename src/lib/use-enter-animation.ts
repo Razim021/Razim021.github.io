@@ -17,7 +17,7 @@ export function useEnterAnimation<T extends Element>(root: RefObject<T | null>, 
     const media = gsap.matchMedia();
     media.add("screen and (prefers-reduced-motion: no-preference)", () => {
       if (element.getBoundingClientRect().top < innerHeight) return;
-      return build(gsap.timeline({ scrollTrigger: { trigger: element, start: "top 85%", once: true } }), element);
+      return build(gsap.timeline({ scrollTrigger: { trigger: element, start: "top bottom-=60", once: true } }), element);
     });
     return () => media.revert();
   }, [root, build]);

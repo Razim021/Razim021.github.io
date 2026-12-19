@@ -119,8 +119,8 @@ const work: readonly Work[] = [
     },
     results: [
       { value: "6", label: "safety categories" },
-      { value: "6", label: "max escalation turns" },
-      { value: "33", label: "multi-turn interactions" },
+      { value: "33", label: "multi-turn interactions judged" },
+      { value: "1", label: "policy violation surfaced" },
     ],
   },
   {

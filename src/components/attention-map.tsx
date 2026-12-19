@@ -35,21 +35,17 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
 
   const grid = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sentence = useRef<HTMLParagraphElement>(null);
   const levels = useRef<number[]>(tokens.map(() => 0)); // how lit each row is, 0 to 1
   const paint = useRef(() => {});
 
   useEffect(() => {
-    const painter = createPainter(canvas.current!, sentence.current!, weights);
+    const painter = createPainter(canvas.current!, weights);
     paint.current = () => painter.draw(levels.current);
-    const layout = () => {
+    const resize = new ResizeObserver(() => {
       painter.measure();
       paint.current();
-    };
-    const resize = new ResizeObserver(layout);
-    resize.observe(canvas.current!);
-    resize.observe(sentence.current!);
-    document.fonts.ready.then(layout); // word positions move when the web font arrives
+    });
+    resize.observe(grid.current!);
     return () => resize.disconnect();
   }, [weights]);
 
@@ -120,7 +116,7 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
           onPointerUp={(e) => e.pointerType !== "mouse" && tap(rowAt(e))}
         />
       </div>
-      <p ref={sentence} className="mt-2 text-balance font-serif text-tagline sm:text-[min(3.5vw,2rem)]">
+      <p className="mt-2 sm:mt-4 text-balance font-serif text-tagline sm:text-[min(3.5vw,2rem)]">
         {tokens.map(({ word }, i) => [
           <span
             key={i}
@@ -139,8 +135,8 @@ export function AttentionMap({ tokens, label }: { tokens: readonly Token[]; labe
   );
 }
 
-/** Draws the grid as a hairline table and, when the canvas is taller than it, a line from each column to its word. */
-function createPainter(canvas: HTMLCanvasElement, sentence: HTMLElement, weights: number[][]) {
+/** Draws the grid as a hairline table, with the lit rows on top. */
+function createPainter(canvas: HTMLCanvasElement, weights: number[][]) {
   const context = canvas.getContext("2d")!;
   const style = getComputedStyle(canvas);
   const token = (name: string) => style.getPropertyValue(`--color-${name}`);
@@ -151,31 +147,16 @@ function createPainter(canvas: HTMLCanvasElement, sentence: HTMLElement, weights
   const lit = weights.map((row) => row.map((_, i) => mix("ramp-1", "cobalt", strength(row, i))));
   const count = weights.length;
 
-  // All in device pixels, rounded, so edges stay crisp at any pixel ratio.
+  // In screen pixels, rounded. The canvas gets exactly the size they add up to, so edges stay crisp at any pixel ratio.
   let hair = 1;
   let cell = 0;
-  let lines: Path2D[] = [];
 
   function measure() {
-    const box = canvas.getBoundingClientRect();
     const ratio = window.devicePixelRatio;
-    canvas.width = Math.round(box.width * ratio);
-    canvas.height = Math.round(box.height * ratio);
     hair = Math.max(1, Math.round(ratio));
     cell = Math.round(parseFloat(style.fontSize) * ratio);
-    const top = count * cell + hair;
-    // One level per line, the last column's highest, so the lines never cross.
-    const level = (i: number) => top + 3 * hair * (count - i) + hair / 2;
-    const center = (x: number) => Math.round(x) + hair / 2;
-    lines =
-      canvas.height - top > cell
-        ? Array.from(sentence.children, (word, i) => {
-            const { left, width } = word.getBoundingClientRect();
-            const from = center((i + 0.5) * cell);
-            const to = center((left + width / 2 - box.left) * ratio);
-            return new Path2D(`M${from} ${top}V${level(i)}H${to}V${canvas.height}`);
-          })
-        : [];
+    canvas.width = canvas.height = count * cell + hair;
+    canvas.style.width = `${canvas.width / ratio}px`;
   }
 
   function fillCell(row: number, column: number, color: string) {
@@ -185,24 +166,17 @@ function createPainter(canvas: HTMLCanvasElement, sentence: HTMLElement, weights
 
   function draw(levels: number[]) {
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.lineWidth = hair;
-    context.fillStyle = context.strokeStyle = hairline;
-    const size = count * cell + hair;
+    context.fillStyle = hairline;
     for (let i = 0; i <= count; i++) {
-      context.fillRect(i * cell, 0, hair, size);
-      context.fillRect(0, i * cell, size, hair);
+      context.fillRect(i * cell, 0, hair, canvas.height);
+      context.fillRect(0, i * cell, canvas.width, hair);
     }
-    lines.forEach((line) => context.stroke(line));
     weights.forEach((row, i) => row.forEach((w, j) => w > QUIET && fillCell(i, j, faint)));
 
     levels.forEach((level, row) => {
       if (level === 0) return;
       context.globalAlpha = level;
-      lit[row].forEach((color, column) => {
-        fillCell(row, column, color);
-        context.strokeStyle = color;
-        if (lines.length) context.stroke(lines[column]);
-      });
+      lit[row].forEach((color, column) => fillCell(row, column, color));
       context.globalAlpha = 1;
     });
   }

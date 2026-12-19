@@ -17,7 +17,7 @@ export function VideoFigure({ name, width, height, address, label }: Extract<Dra
   return (
     <BrowserFrame address={address}>
       <p
-        className="grid place-items-center font-mono text-caption text-secondary"
+        className="grid place-items-center font-mono text-small text-secondary"
         style={{ aspectRatio: `${width} / ${height}` }}
       >
         {site.ui.missingMedia}

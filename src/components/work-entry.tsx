@@ -44,7 +44,7 @@ export function WorkEntry({ work, number }: { work: Work; number: number }) {
       <p className="mt-4 max-w-text lg:col-start-2">{work.summary}</p>
       <ul
         aria-label={site.ui.tags}
-        className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-caption text-secondary lg:col-start-2"
+        className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-small text-secondary lg:col-start-2"
       >
         {work.tags.map((tag) => (
           <li key={tag}>{tag}</li>
@@ -55,9 +55,12 @@ export function WorkEntry({ work, number }: { work: Work; number: number }) {
         <Drawn {...work.figure} />
       </Figure>
 
-      <dl className="mt-8 grid max-w-text gap-x-6 gap-y-3 sm:grid-cols-3 lg:col-start-2">
+      <dl className="mt-8 grid max-w-text grid-cols-[auto_1fr] gap-x-4 gap-y-3 sm:grid-cols-[10fr_11fr_10fr] lg:col-start-2">
         {work.results.map(({ value, unit, label }) => (
-          <div key={label} className="grid grid-cols-[8.5rem_1fr] items-baseline sm:flex sm:flex-col-reverse sm:justify-end sm:gap-2">
+          <div
+            key={label}
+            className="col-span-full grid grid-cols-subgrid items-baseline sm:col-auto sm:flex sm:flex-col-reverse sm:justify-end sm:gap-2"
+          >
             <dt className="col-start-2 row-start-1 text-note text-secondary">{label}</dt>
             <dd className="col-start-1 row-start-1 font-mono text-result">
               {value}

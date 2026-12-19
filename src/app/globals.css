@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Design tokens. Tailwind's own colors, type sizes and breakpoints are cleared, so only these exist.
-   Spacing uses 4 8 12 16 24 32 48 72 120px: 1 2 3 4 6 8 12 18 30. */
+   Spacing uses 4 8 12 16 24 32 48 72 80 120px: 1 2 3 4 6 8 12 18 20 30. */
 @theme static {
   --color-*: initial;
   --color-paper: #fcfcfa;
@@ -42,8 +42,10 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.06em;
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.55;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.55;
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.5;
   --text-result: clamp(2rem, 1.75rem + 1.1vw, 2.75rem);
   --text-result--line-height: 1;
   --text-result--letter-spacing: -0.03em;
@@ -162,25 +164,19 @@
   }
 }
 
-/* Attention map. Its font size is one grid cell, so 1em = 1 cell in CSS and in the drawing code.
-   From sm the sentence fits on one line, so the canvas gets 36px more for lines from columns to words. */
+/* Attention map. Its font size is one grid cell, so 1em = 1 cell in CSS and in the drawing code. */
 .attention-grid {
   position: relative;
   font-size: clamp(16px, 2.5svh, 23px);
   font-size: round(down, clamp(16px, 2.5svh, 23px), 1px);
-  height: calc(var(--words) * 1em + 1px); /* 1px for the last border */
+  width: calc(var(--words) * 1em + 1px); /* 1px for the last border */
+  height: calc(var(--words) * 1em + 1px);
   & canvas {
     width: 100%;
-    height: 100%;
   }
   & [role="slider"] {
     position: absolute;
-    inset: 0 auto auto 0;
-    width: calc(var(--words) * 1em);
-    height: calc(var(--words) * 1em);
-  }
-  @variant sm {
-    height: calc(var(--words) * 1em + 2.25rem);
+    inset: 0;
   }
 }
 .attention-word {
