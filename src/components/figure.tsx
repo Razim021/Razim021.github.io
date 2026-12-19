@@ -4,6 +4,14 @@ import { site } from "@/content/site";
 
 type Props = { number: number; caption: string; href?: string; children: ReactNode };
 
+export function FigureNumber({ number }: { number: number }) {
+  return (
+    <span className="font-mono text-small text-ink">
+      {site.ui.figure} {number}.
+    </span>
+  );
+}
+
 /** A framed figure, wider than the text, with its caption back in the text column. With `href` the frame is clickable. */
 export function Figure({ number, caption, href, children }: Props) {
   return (
@@ -14,10 +22,7 @@ export function Figure({ number, caption, href, children }: Props) {
         {href && <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />}
       </div>
       <figcaption className="mt-3 max-w-132 text-caption text-secondary lg:col-start-2">
-        <span className="font-mono text-small text-ink">
-          {site.ui.figure} {number}.
-        </span>{" "}
-        {caption}
+        <FigureNumber number={number} /> {caption}
       </figcaption>
     </figure>
   );

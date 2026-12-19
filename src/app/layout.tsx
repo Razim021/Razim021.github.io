@@ -25,7 +25,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${newsreader.variable} ${instrument.variable} ${plex.variable}`}>
-      <body>
+      {/* A real target for "Back to top", so keyboard focus goes up too. */}
+      <body id="top">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-2 focus:bg-paper focus:px-2 focus:text-cobalt"
@@ -34,6 +35,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <TopBar />
         {children}
+        <footer className="wide mt-18 flex items-baseline justify-between border-t border-hairline py-4 font-mono text-small text-secondary sm:mt-20">
+          <p>{site.footer.copyright}</p>
+          <a href="#top" className="slide-line py-1 text-ink">
+            {site.footer.top}
+          </a>
+        </footer>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@ import { site, type Drawing } from "@/content/site";
 import { hasMedia } from "@/lib/media";
 import { BrowserFrame } from "./browser-frame";
 import { LoopVideo } from "./loop-video";
+import { MissingMedia } from "./missing-media";
 
 export function VideoFigure({ name, width, height, address, label }: Extract<Drawing, { kind: "video" }>) {
   if (hasMedia(`${name}.mp4`)) {
@@ -16,12 +17,7 @@ export function VideoFigure({ name, width, height, address, label }: Extract<Dra
   }
   return (
     <BrowserFrame address={address}>
-      <p
-        className="grid place-items-center font-mono text-small text-secondary"
-        style={{ aspectRatio: `${width} / ${height}` }}
-      >
-        {site.ui.missingMedia}
-      </p>
+      <MissingMedia width={width} height={height} />
     </BrowserFrame>
   );
 }

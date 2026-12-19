@@ -1,6 +1,7 @@
 // Every word on the site lives here. Components only lay it out.
 
 const email = "razimmammadli@gmail.com";
+const resume = "/Razim_Mammadli_Resume.pdf";
 
 export type Token = { word: string; vector: readonly number[] };
 
@@ -33,6 +34,9 @@ export type Work = {
   figure: Drawing & { caption: string };
   results: readonly { value: string; unit?: string; label: string }[];
 };
+
+/** One line in Experience, Education or Honors. */
+export type Entry = { dates: string; title: string; detail?: string };
 
 // The tagline, one entry per word. The hero grid is the softmax of these vectors' dot products.
 // The four numbers mean: learning, shipping, making, connecting. Change them to change the pattern.
@@ -127,7 +131,7 @@ const work: readonly Work[] = [
     slug: "toga",
     title: "Toga.az",
     badge: "Live · Pre-launch",
-    context: ["Jul 2026–present", "Co-Founder & Lead Developer"],
+    context: ["Jul 2026–Present", "Co-Founder & Lead Developer"],
     summary:
       "A three-language (AZ/RU/EN) multivendor fashion marketplace with per-store order splitting, monthly seller payouts and a seller panel.",
     tags: ["PHP", "WooCommerce", "Dokan", "Docker", "GitHub Actions"],
@@ -162,7 +166,7 @@ export const site = {
     { label: "Work", href: "/#work" },
     { label: "Experience", href: "/#experience" },
     { label: "About", href: "/#about" },
-    { label: "Résumé", href: "/Razim_Mammadli_Resume.pdf" },
+    { label: "Résumé", href: resume },
     { label: "Email", href: `mailto:${email}` },
   ],
   meta: [
@@ -178,6 +182,82 @@ export const site = {
     note: "Graduating May 2028. Based in Durham, NC.",
   },
   work: { title: "Selected work", entries: work },
+  experience: {
+    title: "Experience",
+    entries: [
+      { dates: "Jul 2026–Present", title: "Co-Founder & Lead Developer, Toga.az", detail: "Baku (remote)" },
+      {
+        dates: "May 2026–Present",
+        title: "Web & Automation Developer, medien.az",
+        detail:
+          "Part-time, remote. Websites and workflow automations for agency clients; 4 projects delivered (3 websites, 1 automation).",
+      },
+      {
+        dates: "Jan–May 2026",
+        title: "Undergraduate Researcher (Volunteer), USF Bellini College of AI, Cybersecurity and Computing",
+        detail: "Tampa, FL. AICC safety research.",
+      },
+      {
+        dates: "Aug 2025–May 2026",
+        title: "President, Azerbaijani Student Association, USF",
+        detail: "Led a 65-member organization; organized 3 events, one with 250 attendees.",
+      },
+    ],
+  },
+  education: {
+    title: "Education",
+    entries: [
+      {
+        dates: "Aug 2026–May 2028",
+        title: "Duke University, Pratt School of Engineering",
+        detail: "M.Eng, Electrical & Computer Engineering (ML/AI track), GPA 3.67/4.0",
+      },
+      {
+        dates: "Aug 2022–May 2026",
+        title: "University of South Florida",
+        detail: "B.S. Computer Science, GPA 3.64/4.0",
+      },
+    ],
+  },
+  honors: {
+    title: "Honors",
+    entries: [
+      {
+        dates: "2026–2028",
+        title: "Azerbaijan State Program for the Education of Youth at Prestigious Foreign Universities",
+        detail: "Full scholarship",
+      },
+      { dates: "2022–2026", title: "USF Green & Gold Presidential Scholars Award" },
+    ],
+  },
+  about: {
+    title: "About",
+    text: "I’m a graduate student at Duke pursuing an M.Eng in Electrical and Computer Engineering (ML/AI track), after a B.S. in Computer Science at the University of South Florida. I like turning ideas into working products, from training and evaluating models to building and shipping production software. Outside of school I co-founded Toga.az, a fashion marketplace in Baku, where I lead development.",
+    // TODO: add public/media/headshot.jpg. It is cropped to 4:5.
+    photo: { name: "headshot", alt: "Portrait of Razim Mammadli", caption: "The author." },
+    tools: [
+      { label: "Languages", items: ["Python", "SQL", "PHP", "C", "C++"] },
+      {
+        label: "ML",
+        items: ["PyTorch", "Hugging Face Transformers", "LoRA", "CLIP", "scikit-learn", "TensorFlow", "pandas"],
+      },
+      {
+        label: "Infra",
+        items: ["Git", "Linux", "Docker", "GitHub Actions", "Redis", "PostgreSQL", "Playwright"],
+      },
+      { label: "AI tools", items: ["Gemini API", "OpenAI API", "Claude Code", "Codex"] },
+      { label: "Spoken", items: ["Azerbaijani (native)", "English", "Turkish", "Russian (elementary)"] },
+    ],
+  },
+  correspondence: {
+    title: "Correspondence",
+    links: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/razim-mammadli" },
+      { label: "GitHub", href: "https://github.com/Razim021" },
+      { label: "Résumé", href: resume },
+    ],
+  },
+  footer: { copyright: "© 2026 Razim Mammadli", top: "Back to top" },
   ui: {
     skip: "Skip to content",
     nav: "Main",
