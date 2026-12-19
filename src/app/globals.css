@@ -151,16 +151,31 @@
   }
 }
 
-/* Hidden until the load animation starts, but never longer than 1.2s: slow connections still get the text. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-intro] {
-    opacity: 0;
-    animation: intro-fallback 0s 1.2s forwards;
+/* Load: the title rises out of a mask, then the metadata and the map fade in. All in 0.85s after the first paint.
+   Plain CSS, so phones don't wait for scripts. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-intro="title"] {
+    clip-path: inset(-0.1em -0.1em -0.25em);
+    & > span {
+      display: block;
+      animation: intro-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+  }
+  [data-intro="meta"] {
+    animation: intro-fade 400ms 250ms ease-out backwards;
+  }
+  [data-intro="map"] {
+    animation: intro-fade 400ms 450ms ease-out backwards;
   }
 }
-@keyframes intro-fallback {
-  to {
-    opacity: 1;
+@keyframes intro-rise {
+  from {
+    transform: translateY(130%);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
   }
 }
 

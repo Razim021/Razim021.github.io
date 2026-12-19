@@ -1,22 +1,21 @@
 import type { ReactNode } from "react";
-import { Intro } from "./intro";
 
 type Props = { title: string; meta: { label: string; value: ReactNode }[] };
 
 export function TitleBlock({ title, meta }: Props) {
   return (
-    <Intro className="wide pt-8 sm:pt-12">
+    <div className="wide pt-8 sm:pt-12">
       <h1 data-intro="title" className="font-serif text-title">
-        {title}
+        <span>{title}</span>
       </h1>
       <dl data-intro="meta" className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 md:grid-cols-4">
         {meta.map(({ label, value }) => (
-          <div key={label}>
+          <div key={label} className="@container">
             <dt className="font-mono text-label uppercase text-secondary">{label}</dt>
             <dd className="mt-1 text-balance leading-snug">{value}</dd>
           </div>
         ))}
       </dl>
-    </Intro>
+    </div>
   );
 }

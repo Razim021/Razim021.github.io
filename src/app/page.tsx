@@ -1,6 +1,7 @@
 import { About } from "@/components/about";
 import { AttentionMap } from "@/components/attention-map";
 import { CopyEmail } from "@/components/copy-email";
+import { Email } from "@/components/email";
 import { RefList } from "@/components/ref-list";
 import { Section } from "@/components/section";
 import { Sidenote } from "@/components/sidenote";
@@ -42,10 +43,12 @@ export default function Home() {
       </Section>
 
       <Section id="correspondence" title={correspondence.title}>
-        <address className="mt-4 not-italic lg:col-start-2 lg:mt-0">
-          <a href={`mailto:${contact.email}`} className="slide-line inline-block font-serif text-heading text-cobalt">
-            {contact.email}
-          </a>
+        <address className="@container mt-4 not-italic lg:col-start-2 lg:mt-0">
+          <p className="font-serif text-heading">
+            <a href={`mailto:${contact.email}`} className="slide-line inline-block text-[min(1em,8.5cqi)] text-cobalt">
+              <Email address={contact.email} />
+            </a>
+          </p>
           <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
             {correspondence.links.map(({ label, href }) => (
               <li key={label}>

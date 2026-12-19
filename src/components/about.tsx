@@ -36,7 +36,7 @@ export function About({ text, photo, tools, number }: Props) {
         <p>{text}</p>
         <dl className="mt-6 space-y-2 font-mono text-small">
           {tools.map(({ label, items }) => (
-            <div key={label} className="grid grid-cols-[5.25rem_1fr] sm:grid-cols-[9.5rem_1fr]">
+            <div key={label} className="grid grid-cols-[6.25rem_1fr] sm:grid-cols-[9.5rem_1fr]">
               <dt className="text-secondary">{label}</dt>
               <dd>
                 <ul className="flex flex-wrap gap-x-4">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Email } from "./email";
 
 type Props = { email: string; copy: string; copied: string };
 
@@ -23,14 +24,12 @@ export function CopyEmail({ email, copy, copied }: Props) {
     }
   }
 
-  const at = email.indexOf("@");
   return (
     <>
       <button type="button" onClick={onClick} className="text-left">
-        <span className="slide-line inline-block text-cobalt">
-          {email.slice(0, at)}
-          <wbr />
-          {email.slice(at)}
+        {/* Smaller only where half the address would not fit the column: narrow phones with enlarged text. */}
+        <span className="slide-line inline-block text-[min(1em,13cqi)] text-cobalt">
+          <Email address={email} />
         </span>
         <span className="block font-mono text-label tracking-normal text-secondary">{done ? copied : copy}</span>
       </button>

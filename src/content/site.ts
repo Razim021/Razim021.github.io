@@ -224,7 +224,7 @@ export const site = {
     entries: [
       {
         dates: "2026–2028",
-        title: "Azerbaijan State Program for the Education of Youth at Prestigious Foreign Universities",
+        title: "Azerbaijan State Program for the Education of Youth at Prestigious Universities Abroad",
         detail: "Full scholarship",
       },
       { dates: "2022–2026", title: "USF Green & Gold Presidential Scholars Award" },
@@ -236,7 +236,7 @@ export const site = {
     // TODO: add public/media/headshot.jpg. It is cropped to 4:5.
     photo: { name: "headshot", alt: "Portrait of Razim Mammadli", caption: "The author." },
     tools: [
-      { label: "Languages", items: ["Python", "SQL", "PHP", "C", "C++"] },
+      { label: "Programming", items: ["Python", "SQL", "PHP", "C", "C++"] },
       {
         label: "ML",
         items: ["PyTorch", "Hugging Face Transformers", "LoRA", "CLIP", "scikit-learn", "TensorFlow", "pandas"],
