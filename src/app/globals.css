@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Design tokens. Tailwind's own colors, type sizes and breakpoints are cleared, so only these exist.
+   Spacing uses 4 8 12 16 24 32 48 72 120px: 1 2 3 4 6 8 12 18 30. */
+@theme static {
+  --color-*: initial;
+  --color-paper: #fcfcfa;
+  --color-ink: #111111;
+  --color-secondary: #5e5e5e;
+  --color-hairline: #e4e4e0;
+  --color-hairline-strong: rgb(17 17 17 / 0.28);
+  --color-cobalt: #2b3fd6;
+  --color-ramp-1: #e7eafb;
+  --color-ramp-2: #b2c3f6;
+  --color-ramp-3: #809bed;
+  --color-ramp-4: #5271e3;
+  --color-ramp-5: #2b3fd6;
+  --color-chart-grey: #8e8e8a;
+
+  --font-*: initial;
+  --font-serif: var(--font-newsreader);
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-plex);
+
+  --text-*: initial;
+  --text-title: clamp(2.25rem, 11.2vw, 6rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.02em;
+  --text-work: clamp(1.75rem, 1.58rem + 0.75vw, 2.25rem);
+  --text-work--line-height: 1.12;
+  --text-work--letter-spacing: -0.015em;
+  --text-tagline: clamp(1.375rem, 6.6vw, 2rem);
+  --text-tagline--line-height: 1.25;
+  --text-tagline--letter-spacing: -0.005em;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.01em;
+  --text-body: clamp(1.0625rem, 1.04rem + 0.09vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.06em;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.55;
+  --text-result: clamp(2rem, 1.75rem + 1.1vw, 2.75rem);
+  --text-result--line-height: 1;
+  --text-result--letter-spacing: -0.03em;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 45rem;
+  --breakpoint-md: 56.25rem;
+  --breakpoint-lg: 68.75rem;
+
+  --container-*: initial;
+  --container-text: 37.5rem;
+  --container-wide: 65rem;
+
+  --radius-*: initial;
+  --radius-frame: 2px;
+}
+
+/* Wide spacing needs height too: on phones and short laptops the hero must still fit one screen. */
+@custom-variant roomy (@media (width >= 45rem) and (height >= 44rem));
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  ::selection {
+    background: var(--color-ramp-1);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* The figure width: 1040px, or the screen minus its margins. */
+@utility wide {
+  width: min(100% - 2.5rem, var(--container-wide));
+  margin-inline: auto;
+  @variant sm {
+    width: min(100% - 4rem, var(--container-wide));
+  }
+}
+
+/* A cobalt line that slides in under links on hover. */
+@utility slide-line {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--color-cobalt);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  &:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Hidden until the load animation starts, but never longer than 1.2s: slow connections still get the text. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-intro] {
+    opacity: 0;
+    animation: intro-fallback 0s 1.2s forwards;
+  }
+}
+@keyframes intro-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Attention map. Its font size is one grid cell, so 1em = 1 cell in CSS and in the drawing code.
+   From sm the sentence fits on one line, so the canvas gets 56px more for lines from columns to words. */
+.attention-grid {
+  position: relative;
+  font-size: clamp(22px, 3.8svh, 36px);
+  font-size: round(down, clamp(22px, 3.8svh, 36px), 1px);
+  height: calc(var(--words) * 1em);
+  & canvas {
+    width: 100%;
+    height: 100%;
+  }
+  & [role="slider"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--words) * 1em);
+    height: calc(var(--words) * 1em);
+  }
+  @variant sm {
+    height: calc(var(--words) * 1em + 3.5rem);
+    & [role="slider"] {
+      left: calc(50% - var(--words) * 0.5em);
+    }
+  }
+}
+.attention-word {
+  position: relative;
+  display: inline-block;
+  cursor: default;
+  transition: opacity 250ms cubic-bezier(0.33, 1, 0.68, 1);
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-cobalt);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  &[data-active]::after {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attention-word,
+  .attention-word::after {
+    transition: none;
+  }
+}
