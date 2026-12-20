@@ -79,6 +79,7 @@ export default async function CaseStudy({ params }: Props) {
       </article>
 
       <nav
+        data-stagger
         aria-label={site.study.more}
         className="wide mt-18 grid gap-8 border-t border-hairline pt-8 sm:mt-30 sm:grid-cols-2"
       >
@@ -102,7 +103,7 @@ function StudyBlock({ block, figure }: { block: Block; figure: number }) {
   }
   if ("list" in block) {
     return (
-      <dl className="mt-4 max-w-text space-y-3 lg:col-start-2">
+      <dl data-stagger className="mt-4 max-w-text space-y-3 lg:col-start-2">
         {block.list.map(({ label, text }) => (
           <div key={label} className="sm:grid sm:grid-cols-[9.5rem_1fr] sm:items-baseline">
             <dt className="font-mono text-small text-secondary">{label}</dt>

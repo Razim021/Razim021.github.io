@@ -11,6 +11,7 @@ export function WorkEntry({ work, number }: { work: Work; number: number }) {
   const link = "slide-line text-cobalt";
   return (
     <article
+      data-stagger
       aria-labelledby={work.slug}
       className="mt-12 lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-baseline [article+&]:mt-18 sm:[article+&]:mt-30"
     >

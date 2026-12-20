@@ -9,7 +9,7 @@ const flow = (timeline: gsap.core.Timeline, root: HTMLElement) => {
   root.querySelectorAll("svg").forEach((arrow) => {
     const [line, head] = arrow.children;
     timeline
-      .from(line, { strokeDashoffset: 1, duration: 0.4, ease: "power2.out" })
+      .from(line, { strokeDashoffset: 1, autoRound: false, duration: 0.4, ease: "power2.out" }) // GSAP rounds to whole pixels
       .from(head, { opacity: 0, duration: 0.15 }, "<0.25");
   });
 };

@@ -75,8 +75,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    scroll-padding-bottom: 5rem; /* a link reached with the keyboard comes in far enough to fade up */
     @variant sm {
-      scroll-padding-top: 4.5rem; /* keeps links to sections clear of the top bar */
+      scroll-padding-top: 3.5rem; /* the top bar */
     }
   }
   body {
@@ -93,6 +94,9 @@
   :focus-visible {
     outline: 2px solid var(--color-cobalt);
     outline-offset: 3px;
+  }
+  [tabindex="-1"]:focus-visible {
+    outline: none; /* a section reached through a link, not a control */
   }
   button {
     cursor: pointer;
@@ -160,8 +164,9 @@
   }
 }
 
-/* Load: the title rises out of a mask, then the metadata and the map fade in. All in 0.85s after the first paint.
-   Plain CSS, so phones don't wait for scripts. */
+/* Load: the title rises out of a mask, then the metadata and the map fade in, all in 0.85s after the first paint, and
+   then the first section. Plain CSS, so phones don't wait for scripts. They also get the summary and the first section at
+   once: that is their largest text. Sections further down wait for the reader (page-motion.tsx). */
 [data-intro="title"] span {
   display: inline-block;
 }
@@ -175,13 +180,36 @@
   [data-intro="meta"] {
     animation: intro-fade 400ms 250ms ease-out backwards;
   }
-  [data-intro="map"] {
+  [data-intro="rows"] > * {
+    animation: intro-up 600ms calc(250ms + var(--i) * 50ms) cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+  [data-intro="map"],
+  [data-intro="toc"] {
     animation: intro-fade 400ms 450ms ease-out backwards;
+  }
+  [data-intro="summary"] {
+    @variant sm {
+      animation: intro-fade 400ms 250ms ease-out backwards;
+    }
+  }
+  main section:first-of-type > * {
+    @variant sm {
+      animation: intro-up 600ms 650ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+    }
+  }
+  main section:first-of-type > h2 {
+    animation-delay: 550ms;
   }
 }
 @keyframes intro-rise {
   from {
     transform: translateY(130%);
+  }
+}
+@keyframes intro-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 @keyframes intro-fade {

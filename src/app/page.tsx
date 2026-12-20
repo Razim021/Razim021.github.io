@@ -45,7 +45,7 @@ export default function Home() {
       <Section id="correspondence" title={correspondence.title}>
         <address className="@container mt-4 not-italic lg:col-start-2 lg:mt-0">
           <p className="font-serif text-heading">
-            <a href={`mailto:${contact.email}`} className="slide-line inline-block text-[min(1em,8.5cqi)] text-cobalt">
+            <a href={`mailto:${contact.email}`} className="slide-line pb-0.5 text-[min(1em,8.5cqi)] text-cobalt">
               <Email address={contact.email} />
             </a>
           </p>

@@ -34,17 +34,17 @@ export function TitleBlock({ title, badge, summary, meta, size = "text-title", a
         )}
       </div>
       {summary && (
-        <p data-intro="meta" className="mt-4 max-w-180 font-serif text-lead text-secondary sm:mt-6">
+        <p data-intro="summary" className="mt-4 max-w-180 font-serif text-lead text-secondary sm:mt-6">
           {summary}
         </p>
       )}
       <dl
-        data-intro="meta"
+        data-intro={alignToText ? "rows" : "meta"}
         className={`mt-6 grid grid-cols-2 gap-4 sm:mt-8 md:auto-cols-fr md:grid-flow-col md:grid-cols-none ${alignToText ? "lg:grid-cols-(--columns) lg:gap-0 lg:*:pr-4 lg:*:last:pr-0 lg:*:last:pl-8" : ""}`}
         style={{ "--columns": `11fr repeat(${between}, minmax(0, ${30 / between}fr)) 11fr` } as CSSProperties}
       >
-        {meta.map(({ label, value }) => (
-          <div key={label} className="@container">
+        {meta.map(({ label, value }, i) => (
+          <div key={label} className="@container" style={{ "--i": i } as CSSProperties}>
             <dt className="font-mono text-label uppercase text-secondary">{label}</dt>
             <dd className="mt-1 text-balance leading-snug">{value}</dd>
           </div>

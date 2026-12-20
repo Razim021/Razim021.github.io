@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { PageMotion } from "@/components/page-motion";
 import { TopBar } from "@/components/top-bar";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {site.footer.top}
           </a>
         </footer>
+        <PageMotion />
       </body>
     </html>
   );
