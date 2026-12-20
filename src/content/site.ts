@@ -120,7 +120,7 @@ const testRun: Drawing = {
 
 const storefront: Drawing = {
   kind: "video",
-  name: "toga-home", // TODO: add public/media/toga-home.mp4, then set its width and height here
+  name: "toga-home",
   width: 1440,
   height: 900,
   address: "toga.az",
