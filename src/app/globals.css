@@ -26,6 +26,11 @@
   --text-title: clamp(2.25rem, 11.2vw, 6rem);
   --text-title--line-height: 1;
   --text-title--letter-spacing: -0.02em;
+  --text-article: clamp(2rem, 1.55rem + 2.1vw, 3.5rem);
+  --text-article--line-height: 1.08;
+  --text-article--letter-spacing: -0.018em;
+  --text-lead: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-lead--line-height: 1.4;
   --text-work: clamp(1.75rem, 1.58rem + 0.75vw, 2.25rem);
   --text-work--line-height: 1.12;
   --text-work--letter-spacing: -0.015em;
@@ -56,7 +61,7 @@
   --breakpoint-lg: 68.75rem;
 
   --container-*: initial;
-  --container-text: 37.5rem;
+  --container-text: calc(var(--text-body) * 33.3); /* 600px at full size: about 70 characters a line at any size */
   --container-wide: 65rem;
 
   --radius-*: initial;
@@ -116,8 +121,12 @@
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1);
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
-  &:hover::after {
+  &:hover::after,
+  &[aria-current]::after {
     transform: scaleX(1);
   }
 }
@@ -153,11 +162,13 @@
 
 /* Load: the title rises out of a mask, then the metadata and the map fade in. All in 0.85s after the first paint.
    Plain CSS, so phones don't wait for scripts. */
+[data-intro="title"] span {
+  display: inline-block;
+}
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-intro="title"] {
+  [data-intro="title"] > span {
     clip-path: inset(-0.1em -0.1em -0.25em);
     & > span {
-      display: block;
       animation: intro-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
   }

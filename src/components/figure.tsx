@@ -2,7 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 
-type Props = { number: number; caption: string; href?: string; children: ReactNode };
+type Props = {
+  number: number;
+  caption: string;
+  href?: string;
+  /** Starts at the text column instead of the left margin, which holds the contents in a case study. */
+  besideContents?: boolean;
+  narrow?: boolean;
+  children: ReactNode;
+};
 
 export function FigureNumber({ number }: { number: number }) {
   return (
@@ -13,10 +21,14 @@ export function FigureNumber({ number }: { number: number }) {
 }
 
 /** A framed figure, wider than the text, with its caption back in the text column. With `href` the frame is clickable. */
-export function Figure({ number, caption, href, children }: Props) {
+export function Figure({ number, caption, href, besideContents, narrow, children }: Props) {
   return (
-    <figure className="mt-8 lg:col-span-full lg:grid lg:grid-cols-subgrid">
-      <div className={`relative rounded-frame border border-hairline lg:col-span-full ${href ? "lift" : ""}`}>
+    <figure
+      className={`mt-8 ${besideContents ? "lg:col-span-2 lg:col-start-2" : "lg:col-span-full lg:grid lg:grid-cols-subgrid"} ${narrow ? "max-w-text" : ""}`}
+    >
+      <div
+        className={`@container relative rounded-frame border border-hairline lg:col-span-full ${href ? "lift" : ""}`}
+      >
         {children}
         {/* For the mouse only. Keyboards and screen readers get the text link below the figure. */}
         {href && <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />}

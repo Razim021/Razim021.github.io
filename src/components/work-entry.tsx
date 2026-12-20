@@ -1,21 +1,10 @@
 import Link from "next/link";
-import { site, type Drawing, type Work } from "@/content/site";
+import { site, type Work } from "@/content/site";
 import { Arrow } from "./arrow";
-import { BarFigure } from "./bar-figure";
+import { Badge } from "./badge";
+import { Drawn } from "./drawn";
 import { Figure } from "./figure";
-import { PipelineFigure } from "./pipeline-figure";
-import { VideoFigure } from "./video-figure";
-
-function Drawn(drawing: Drawing) {
-  switch (drawing.kind) {
-    case "bars":
-      return <BarFigure panels={drawing.panels} />;
-    case "pipeline":
-      return <PipelineFigure stages={drawing.stages} />;
-    case "video":
-      return <VideoFigure {...drawing} />;
-  }
-}
+import { KeyResults } from "./key-results";
 
 export function WorkEntry({ work, number }: { work: Work; number: number }) {
   const href = `/work/${work.slug}/`;
@@ -30,8 +19,8 @@ export function WorkEntry({ work, number }: { work: Work; number: number }) {
         <span className="text-balance">
           {work.title}
           {work.badge && (
-            <span className="ml-3 inline-block rounded-frame border border-hairline-strong px-2 py-1 align-middle font-mono text-label uppercase">
-              {work.badge}
+            <span className="ml-3">
+              <Badge>{work.badge}</Badge>
             </span>
           )}
         </span>
@@ -55,20 +44,7 @@ export function WorkEntry({ work, number }: { work: Work; number: number }) {
         <Drawn {...work.figure} />
       </Figure>
 
-      <dl className="mt-8 grid max-w-text grid-cols-[auto_1fr] gap-x-4 gap-y-3 sm:grid-cols-[10fr_11fr_10fr] lg:col-start-2">
-        {work.results.map(({ value, unit, label }) => (
-          <div
-            key={label}
-            className="col-span-full grid grid-cols-subgrid items-baseline sm:col-auto sm:flex sm:flex-col-reverse sm:justify-end sm:gap-2"
-          >
-            <dt className="col-start-2 row-start-1 text-note text-secondary">{label}</dt>
-            <dd className="col-start-1 row-start-1 font-mono text-result">
-              {value}
-              {unit && <span className="ml-2 text-body leading-none tracking-normal">{unit}</span>}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <KeyResults results={work.results} />
 
       <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2 lg:col-start-2">
         <Link href={href} aria-label={`${site.ui.caseStudy}: ${work.title}`} className={link}>

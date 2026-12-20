@@ -1,6 +1,6 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLayoutEffect, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,7 +12,8 @@ type Build<T> = (timeline: gsap.core.Timeline, root: T) => void | (() => void);
  * `build` must be defined outside the component. It may return a function that undoes what GSAP can't.
  */
 export function useEnterAnimation<T extends Element>(root: RefObject<T | null>, build: Build<T>) {
-  useLayoutEffect(() => {
+  // Not a layout effect: those run before Next.js scrolls a newly opened page to its top.
+  useEffect(() => {
     const element = root.current!;
     const media = gsap.matchMedia();
     media.add("screen and (prefers-reduced-motion: no-preference)", () => {

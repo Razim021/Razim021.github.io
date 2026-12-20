@@ -18,7 +18,7 @@ const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--fon
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.seo.title,
+  title: { default: site.seo.title, template: `%s — ${site.name}` },
   description: site.seo.description,
 };
 

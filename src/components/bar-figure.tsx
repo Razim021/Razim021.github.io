@@ -7,14 +7,18 @@ import { useEnterAnimation } from "@/lib/use-enter-animation";
 const ROW = 60; // one label and its bar
 const BAR = 20;
 
-const format = (value: number, unit: string) => value.toFixed(1) + unit;
+const decimals = (value: number) => String(value).split(".")[1]?.length ?? 0;
+const format = (value: number, digits: number, unit: string) => value.toFixed(digits) + unit;
 
 /** Bars grow from zero. Their numbers count up and move along with the tips. */
 const grow = (timeline: gsap.core.Timeline, chart: SVGSVGElement) => {
   const bars = chart.querySelectorAll("rect");
   const numbers = [...chart.querySelectorAll<SVGTextElement>("[data-value]")];
   const show = (share: number) =>
-    numbers.forEach((n) => (n.textContent = format(Number(n.dataset.value) * share, n.dataset.unit!)));
+    numbers.forEach((n) => {
+      const { value, digits, unit } = n.dataset;
+      n.textContent = format(Number(value) * share, Number(digits), unit!);
+    });
   const count = { share: 0 };
   const pace = { duration: 0.9, ease: "power2.out" };
   show(0);
@@ -27,7 +31,9 @@ const grow = (timeline: gsap.core.Timeline, chart: SVGSVGElement) => {
 
 export function BarFigure({ panels }: { panels: readonly BarPanel[] }) {
   return (
-    <div className="grid gap-12 p-5 sm:p-8 md:grid-cols-[3fr_2fr] md:gap-18">
+    <div
+      className={`grid gap-12 p-5 sm:p-8 ${panels.length > 1 ? "@min-[50rem]:grid-cols-2 @min-[50rem]:gap-18 @min-[60rem]:grid-cols-[3fr_2fr]" : ""}`}
+    >
       {panels.map((panel) => (
         <Panel key={panel.title} {...panel} />
       ))}
@@ -39,7 +45,9 @@ function Panel({ title, note, unit, max, bars }: BarPanel) {
   const chart = useRef<SVGSVGElement>(null);
   useEnterAnimation(chart, grow);
   const floor = bars.length * ROW;
-  const summary = `${title}, ${note}. ${bars.map((bar) => `${bar.label}: ${format(bar.value, unit)}`).join(", ")}.`;
+  const digits = Math.max(...bars.map((bar) => decimals(bar.value)));
+  const show = (value: number) => format(value, digits, unit);
+  const summary = `${title}, ${note}. ${bars.map((bar) => `${bar.label}: ${show(bar.value)}`).join(", ")}.`;
   return (
     // The padding on the right is room for the longest bar's number.
     <div className="pr-6">
@@ -68,6 +76,7 @@ function Panel({ title, note, unit, max, bars }: BarPanel) {
               />
               <text
                 data-value={value}
+                data-digits={digits}
                 data-unit={unit}
                 x={end}
                 y={i * ROW + 24 + BAR / 2}
@@ -75,7 +84,7 @@ function Panel({ title, note, unit, max, bars }: BarPanel) {
                 dominantBaseline="central"
                 className="fill-ink font-mono text-note"
               >
-                {format(value, unit)}
+                {show(value)}
               </text>
             </g>
           );
