@@ -9,6 +9,8 @@ export function VideoFigure({ name, width, height, address, label }: Extract<Dra
     return (
       <LoopVideo
         file={`/media/${name}`}
+        poster={hasMedia(`${name}.jpg`) ? `/media/${name}.jpg` : undefined}
+        webm={hasMedia(`${name}.webm`) ? `/media/${name}.webm` : undefined}
         {...{ width, height, address, label }}
         pause={site.ui.pause}
         play={site.ui.play}

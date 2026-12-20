@@ -8,6 +8,9 @@ import { Sidenote } from "@/components/sidenote";
 import { TitleBlock } from "@/components/title-block";
 import { WorkEntry } from "@/components/work-entry";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata();
 
 export default function Home() {
   const { abstract, work, experience, education, honors, about, correspondence } = site;

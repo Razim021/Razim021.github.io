@@ -9,6 +9,7 @@ import { Sidenote } from "@/components/sidenote";
 import { TitleBlock } from "@/components/title-block";
 import { Toc } from "@/components/toc";
 import { site, type Block, type Work } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
 type Props = PageProps<"/work/[slug]">;
 
@@ -20,7 +21,7 @@ export const generateStaticParams = () => works.map(({ slug }) => ({ slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const work = works.find((w) => w.slug === slug)!;
-  return { title: work.title, description: work.summary };
+  return pageMetadata(work);
 }
 
 export default async function CaseStudy({ params }: Props) {

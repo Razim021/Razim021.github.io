@@ -5,7 +5,9 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { BrowserFrame } from "./browser-frame";
 
 type Props = {
-  file: string; // path without extension: .webm, .mp4 and .jpg (poster) sit side by side
+  file: string;
+  poster?: string;
+  webm?: string;
   width: number;
   height: number;
   address: string;
@@ -15,7 +17,7 @@ type Props = {
 };
 
 /** A silent loop that plays only while visible. Under reduced motion it waits for the visitor to press play. */
-export function LoopVideo({ file, width, height, address, label, pause, play }: Props) {
+export function LoopVideo({ file, poster, webm, width, height, address, label, pause, play }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
   const choice = useRef<boolean>(undefined); // what the visitor pressed last
@@ -56,13 +58,13 @@ export function LoopVideo({ file, width, height, address, label, pause, play }: 
         loop
         playsInline
         preload="none"
-        poster={`${file}.jpg`}
+        poster={poster}
         width={width}
         height={height}
         aria-label={label}
         className="block h-auto w-full"
       >
-        <source src={`${file}.webm`} type="video/webm" />
+        {webm && <source src={webm} type="video/webm" />}
         <source src={`${file}.mp4`} type="video/mp4" />
       </video>
     </BrowserFrame>

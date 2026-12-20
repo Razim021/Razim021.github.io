@@ -222,7 +222,7 @@ const work: readonly Work[] = [
     ],
     study: {
       role: "Undergraduate researcher (volunteer)",
-      team: "USF Bellini College of AI, Cybersecurity and Computing",
+      team: "3 co-authors, Dr. Oguzhan Topsakal's research group",
       date: "Jan–May 2026",
       problem: [
         "AICC runs in real courses, so its safety and ethical guardrails have to hold when someone pushes against them. That can happen in a single message, or step by step over a conversation.",
@@ -273,7 +273,7 @@ const work: readonly Work[] = [
     ],
     study: {
       role: "Co-Founder & Lead Developer",
-      // TODO: team, for example "2 co-founders". It shows once it is set.
+      team: "2 engineers (I lead) + co-founder on business",
       date: "Jul 2026–Present",
       problem: [
         {
@@ -316,6 +316,7 @@ const sections: readonly { id: "problem" | "approach" | "results" | "next"; titl
 export const site = {
   name: "Razim Mammadli",
   url: "https://razim021.github.io",
+  notFound: { title: "Page not found.", home: "Back home" },
   seo: {
     title: "Razim Mammadli — Machine Learning Engineer",
     description:

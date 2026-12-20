@@ -19,8 +19,14 @@ const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--fon
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.seo.title, template: `%s — ${site.name}` },
-  description: site.seo.description,
+  icons: {
+    icon: [
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -30,7 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body id="top">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-2 focus:bg-paper focus:px-2 focus:text-cobalt"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:left-5 focus:top-2 focus:bg-paper focus:px-2 focus:text-cobalt"
         >
           {site.ui.skip}
         </a>
