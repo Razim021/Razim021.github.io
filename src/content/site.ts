@@ -241,11 +241,11 @@ const work: readonly Work[] = [
         {
           figure: {
             kind: "image",
-            name: "aicc-poster", // TODO: add public/media/aicc-poster.jpg, then set its width and height here
-            width: 1640,
-            height: 1093,
-            alt: "Razim Mammadli next to the AICC safety poster",
-            caption: "At the poster, 3rd Bellini College REU Symposium.",
+            name: "aicc-poster",
+            width: 580,
+            height: 395,
+            alt: "Projected title slide reading 'Adversarial Single and Multi-Turn Prompting to Evaluate the AI Course Companion's Safety and Ethical Guardrails', by Daud Ahmad Nisar, Moosa Abbasi and Razim Mammadli.",
+            caption: "Our title slide at the 3rd Bellini College REU Symposium, December 2026. Photo: Dr. Oguzhan Topsakal.",
           },
         },
       ],

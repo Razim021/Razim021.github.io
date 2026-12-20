@@ -117,7 +117,13 @@ function StudyBlock({ block, figure }: { block: Block; figure: number }) {
   const { caption, ...drawing } = block.figure;
   const narrow = drawing.kind === "pipeline" || (drawing.kind === "bars" && drawing.panels.length === 1);
   return (
-    <Figure number={figure} caption={caption} besideContents narrow={narrow}>
+    <Figure
+      number={figure}
+      caption={caption}
+      besideContents
+      narrow={narrow}
+      imageWidth={drawing.kind === "image" ? drawing.width : undefined}
+    >
       <Drawn {...drawing} />
     </Figure>
   );

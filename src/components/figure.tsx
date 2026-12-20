@@ -9,6 +9,7 @@ type Props = {
   /** Starts at the text column instead of the left margin, which holds the contents in a case study. */
   besideContents?: boolean;
   narrow?: boolean;
+  imageWidth?: number;
   children: ReactNode;
 };
 
@@ -21,9 +22,10 @@ export function FigureNumber({ number }: { number: number }) {
 }
 
 /** A framed figure, wider than the text, with its caption back in the text column. With `href` the frame is clickable. */
-export function Figure({ number, caption, href, besideContents, narrow, children }: Props) {
+export function Figure({ number, caption, href, besideContents, narrow, imageWidth, children }: Props) {
   return (
     <figure
+      style={imageWidth ? { maxWidth: imageWidth + 2 } : undefined} // native image width plus the two borders
       className={`mt-8 ${besideContents ? "lg:col-span-2 lg:col-start-2" : "lg:col-span-full lg:grid lg:grid-cols-subgrid"} ${narrow ? "max-w-text" : ""}`}
     >
       <div
