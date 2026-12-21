@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* Design tokens. Tailwind's own colors, type sizes and breakpoints are cleared, so only these exist.
+   Spacing uses 4 8 12 16 24 32 48 72 80 120px: 1 2 3 4 6 8 12 18 20 30. */
+@theme static {
+  --color-*: initial;
+  --color-paper: #fcfcfa;
+  --color-ink: #111111;
+  --color-secondary: #5e5e5e;
+  --color-hairline: #e4e4e0;
+  --color-hairline-strong: rgb(17 17 17 / 0.28);
+  --color-cobalt: #2b3fd6;
+  --color-ramp-1: #e7eafb;
+  --color-ramp-2: #b2c3f6;
+  --color-ramp-3: #809bed;
+  --color-ramp-4: #5271e3;
+  --color-ramp-5: #2b3fd6;
+  --color-chart-grey: #8e8e8a;
+
+  --font-*: initial;
+  --font-serif: var(--font-newsreader);
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-plex);
+
+  --text-*: initial;
+  --text-title: clamp(2.25rem, 11.2vw, 6rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.02em;
+  --text-article: clamp(2rem, 1.55rem + 2.1vw, 3.5rem);
+  --text-article--line-height: 1.08;
+  --text-article--letter-spacing: -0.018em;
+  --text-lead: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-lead--line-height: 1.4;
+  --text-work: clamp(1.75rem, 1.58rem + 0.75vw, 2.25rem);
+  --text-work--line-height: 1.12;
+  --text-work--letter-spacing: -0.015em;
+  --text-tagline: clamp(1.375rem, 6.6vw, 2rem);
+  --text-tagline--line-height: 1.25;
+  --text-tagline--letter-spacing: -0.005em;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.01em;
+  --text-body: clamp(1.0625rem, 1.04rem + 0.09vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.06em;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.55;
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.5;
+  --text-result: clamp(2rem, 1.75rem + 1.1vw, 2.75rem);
+  --text-result--line-height: 1;
+  --text-result--letter-spacing: -0.03em;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 45rem;
+  --breakpoint-md: 56.25rem;
+  --breakpoint-lg: 68.75rem;
+
+  --container-*: initial;
+  --container-text: calc(var(--text-body) * 33.3); /* 600px at full size: about 70 characters a line at any size */
+  --container-wide: 65rem;
+
+  --radius-*: initial;
+  --radius-frame: 2px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-bottom: 5rem; /* a link reached with the keyboard comes in far enough to fade up */
+    @variant sm {
+      scroll-padding-top: 3.5rem; /* the top bar */
+    }
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  p,
+  figcaption {
+    text-wrap: pretty; /* no single word on the last line */
+  }
+  ::selection {
+    background: var(--color-ramp-1);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+  [tabindex="-1"]:focus-visible {
+    outline: none; /* a section reached through a link, not a control */
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* The figure width: 1040px, or the screen minus its margins. */
+@utility wide {
+  width: min(100% - 2.5rem, var(--container-wide));
+  margin-inline: auto;
+  @variant sm {
+    width: min(100% - 4rem, var(--container-wide));
+  }
+}
+
+/* A cobalt line that slides in under links on hover. */
+@utility slide-line {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--color-cobalt);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1);
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  &:hover::after,
+  &[aria-current]::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Clickable figures rise 2px and their border darkens. */
+@utility lift {
+  transition: transform 200ms cubic-bezier(0.33, 1, 0.68, 1);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 200ms;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/* Load: the title rises out of a mask, then the metadata and the map fade in, all in 0.85s after the first paint, and
+   then the first section. Plain CSS, so phones don't wait for scripts. They also get the summary and the first section at
+   once: that is their largest text. Sections further down wait for the reader (page-motion.tsx). */
+[data-intro="title"] span {
+  display: inline-block;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-intro="title"] > span {
+    clip-path: inset(-0.1em -0.1em -0.25em);
+    & > span {
+      animation: intro-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+  }
+  [data-intro="meta"] {
+    animation: intro-fade 400ms 250ms ease-out backwards;
+  }
+  [data-intro="rows"] > * {
+    animation: intro-up 600ms calc(250ms + var(--i) * 50ms) cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+  [data-intro="map"],
+  [data-intro="toc"] {
+    animation: intro-fade 400ms 450ms ease-out backwards;
+  }
+  [data-intro="summary"] {
+    @variant sm {
+      animation: intro-fade 400ms 250ms ease-out backwards;
+    }
+  }
+  main section:first-of-type > * {
+    @variant sm {
+      animation: intro-up 600ms 650ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+    }
+  }
+  main section:first-of-type > h2 {
+    animation-delay: 550ms;
+  }
+}
+@keyframes intro-rise {
+  from {
+    transform: translateY(130%);
+  }
+}
+@keyframes intro-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Attention map. Its font size is one grid cell, so 1em = 1 cell in CSS and in the drawing code. */
+.attention-grid {
+  position: relative;
+  font-size: clamp(16px, 2.5svh, 23px);
+  font-size: round(down, clamp(16px, 2.5svh, 23px), 1px);
+  width: calc(var(--words) * 1em + 1px); /* 1px for the last border */
+  height: calc(var(--words) * 1em + 1px);
+  & canvas {
+    width: 100%;
+  }
+  & [role="slider"] {
+    position: absolute;
+    inset: 0;
+  }
+}
+.attention-word {
+  position: relative;
+  display: inline-block;
+  cursor: default;
+  transition: opacity 250ms cubic-bezier(0.33, 1, 0.68, 1);
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-cobalt);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  &[data-active]::after {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attention-word,
+  .attention-word::after {
+    transition: none;
+  }
+}
