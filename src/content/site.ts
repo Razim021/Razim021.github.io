@@ -401,7 +401,6 @@ export const site = {
   about: {
     title: "About",
     text: "I’m a graduate student at Duke pursuing an M.Eng in Electrical and Computer Engineering (ML/AI track), after a B.S. in Computer Science at the University of South Florida. I like turning ideas into working products, from training and evaluating models to building and shipping production software. Outside of school I co-founded Toga.az, a fashion marketplace in Baku, where I lead development.",
-    // TODO: add public/media/headshot.jpg. It is cropped to 4:5.
     photo: { name: "headshot", alt: "Portrait of Razim Mammadli", caption: "The author." },
     tools: [
       { label: "Programming", items: ["Python", "SQL", "PHP", "C", "C++"] },
