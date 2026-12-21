@@ -9,6 +9,7 @@ import { Sidenote } from "@/components/sidenote";
 import { TitleBlock } from "@/components/title-block";
 import { Toc } from "@/components/toc";
 import { site, type Block, type Work } from "@/content/site";
+import { showFigure } from "@/lib/media";
 import { pageMetadata } from "@/lib/metadata";
 
 type Props = PageProps<"/work/[slug]">;
@@ -59,19 +60,25 @@ export default async function CaseStudy({ params }: Props) {
     },
   ].filter(({ value }) => value);
 
-  const sections = site.study.sections.filter(({ id }) => study[id].length > 0);
-  const figures: Block[] = sections.flatMap(({ id }) => study[id]).filter((b) => typeof b === "object" && "figure" in b);
+  const sections = site.study.sections
+    .map(({ id, title }) => ({
+      id,
+      title,
+      blocks: study[id].filter((block) => typeof block === "string" || !("figure" in block) || showFigure(block.figure)),
+    }))
+    .filter(({ blocks, id }) => blocks.length > 0 || (id === "results" && results.length > 0));
+  const figures: Block[] = sections.flatMap(({ blocks }) => blocks).filter((b) => typeof b === "object" && "figure" in b);
 
   return (
     <main id="main">
       <article>
         <TitleBlock title={title} badge={badge} summary={summary} meta={meta} size="text-article" alignToText />
         <div className="relative">
-          <Toc label={site.study.contents} sections={sections} />
-          {sections.map(({ id, title }) => (
+          <Toc label={site.study.contents} sections={sections.map(({ id, title }) => ({ id, title }))} />
+          {sections.map(({ id, title, blocks }) => (
             <Section key={id} id={id} title={title} inText>
               {id === "results" && <KeyResults results={results} />}
-              {study[id].map((block, i) => (
+              {blocks.map((block, i) => (
                 <StudyBlock key={i} block={block} figure={figures.indexOf(block) + 1} />
               ))}
             </Section>

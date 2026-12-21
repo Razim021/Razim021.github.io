@@ -31,7 +31,7 @@ The npm dev and build commands run [scripts/images.ts](scripts/images.ts) to dra
 
 ## Add media
 
-Create `public/media/` and add the files below. Use these exact lowercase names. Restart dev or rebuild after adding files. Missing files keep their existing placeholders.
+Create `public/media/` and add the files below. Use these exact lowercase names. Restart dev or rebuild after adding files. Development shows a placeholder for each missing JPG or MP4. Production omits the entire figure and its caption.
 
 | File | Where it appears | Preparation |
 | --- | --- | --- |
