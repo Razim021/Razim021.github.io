@@ -6,7 +6,7 @@ import { Drawn } from "./drawn";
 import { Figure } from "./figure";
 import { KeyResults } from "./key-results";
 
-export function WorkEntry({ work, number }: { work: Work; number: number }) {
+export function WorkEntry({ work, number, figureNumber }: { work: Work; number: number; figureNumber: number }) {
   const href = `/work/${work.slug}/`;
   const link = "slide-line text-cobalt";
   return (
@@ -41,9 +41,11 @@ export function WorkEntry({ work, number }: { work: Work; number: number }) {
         ))}
       </ul>
 
-      <Figure number={number} caption={work.figure.caption} href={href}>
-        <Drawn {...work.figure} />
-      </Figure>
+      {figureNumber > 0 && (
+        <Figure number={figureNumber} caption={work.figure.caption} href={href}>
+          <Drawn {...work.figure} />
+        </Figure>
+      )}
 
       <KeyResults results={work.results} />
 

@@ -13,6 +13,7 @@ for (const work of [undefined, ...site.work.entries]) {
   const route = work ? `/work/${work.slug}/` : "/";
   const card = `/share/${work?.slug ?? "home"}.png`;
   const html = await readFile(`out${route}index.html`, "utf8");
+  assert.ok(!html.includes(site.ui.missingMedia), `Missing media placeholder on ${route}`);
   assert.ok(sitemap.includes(`<loc>${site.url}${route}</loc>`), route);
   assert.ok(html.includes(`rel="canonical" href="${site.url}${route}"`), route);
   assert.ok(html.includes(`property="og:image" content="${site.url}${card}"`), route);

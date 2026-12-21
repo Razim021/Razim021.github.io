@@ -21,7 +21,7 @@ export type Stage = { name: string; details: readonly { text: string; marks?: nu
 export type Drawing =
   | { kind: "bars"; panels: readonly BarPanel[] }
   | { kind: "pipeline"; stages: readonly Stage[] }
-  // Files live in public/media. Until one exists, its figure shows a placeholder.
+  // Files live in public/media. Missing files get placeholders only in development.
   | { kind: "video"; name: string; width: number; height: number; address: string; label: string }
   | { kind: "image"; name: string; width: number; height: number; alt: string };
 

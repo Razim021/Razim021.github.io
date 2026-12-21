@@ -8,12 +8,14 @@ import { Sidenote } from "@/components/sidenote";
 import { TitleBlock } from "@/components/title-block";
 import { WorkEntry } from "@/components/work-entry";
 import { site } from "@/content/site";
+import { showFigure } from "@/lib/media";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata();
 
 export default function Home() {
   const { abstract, work, experience, education, honors, about, correspondence } = site;
+  const figures = work.entries.filter(({ figure }) => showFigure(figure));
   const { label, ...contact } = site.contact;
   return (
     <main id="main">
@@ -27,7 +29,7 @@ export default function Home() {
 
       <Section id="work" title={work.title}>
         {work.entries.map((entry, i) => (
-          <WorkEntry key={entry.slug} work={entry} number={i + 1} />
+          <WorkEntry key={entry.slug} work={entry} number={i + 1} figureNumber={figures.indexOf(entry) + 1} />
         ))}
       </Section>
 
@@ -42,7 +44,7 @@ export default function Home() {
       </Section>
 
       <Section id="about" title={about.title}>
-        <About {...about} number={work.entries.length + 1} />
+        <About {...about} number={figures.length + 1} />
       </Section>
 
       <Section id="correspondence" title={correspondence.title}>
